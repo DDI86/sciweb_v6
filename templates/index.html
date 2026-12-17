@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciWeb v6 — Поворот изображений и анализ цвета</title>
+    <link href="{{ url_for('static', filename='bootstrap.min.css') }}" rel="stylesheet">
+    <style>
+        body { background-color: #faf8f5; }
+        .preview-img {
+            max-height: 340px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            border: 1px solid #4a6fa5;
+            border-radius: 6px;
+            background: repeating-conic-gradient(#eee 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+        }
+        .hist-img {
+            width: 100%;
+            height: auto;
+            border: 1px solid #4a6fa5;
+            border-radius: 6px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Лабораторная работа №1 (Вариант 6): Поворот изображения и RGB-анализ</h5>
+        </div>
+        <div class="card-body">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="image" class="form-label fw-semibold">1. Выберите изображение</label>
+                    <input class="form-control" type="file" id="image" name="image" accept="image/*" required>
+                </div>
+
+                <div class="col-md-2">
+                    <label for="angle" class="form-label fw-semibold">2. Угол (градусы)</label>
+                    <input type="number" step="any" class="form-control" id="angle" name="angle" value="{{ angle }}" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="captcha" class="form-label fw-semibold">3. Проверка на робота</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="{{ url_for('captcha_image') }}?r={{ range(1, 99999) | random }}"
+                             alt="Капча" id="captcha-img" class="border rounded" style="height: 38px;">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" title="Обновить капчу"
+                                onclick="document.getElementById('captcha-img').src='/captcha.png?r='+Math.random()">↻</button>
+                        <input type="text" class="form-control" id="captcha" name="captcha" placeholder="Ответ" required autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-success fw-semibold">Подтвердить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if result %}
+    <div class="row g-4">
+        <!-- Левая колонка: Исходное -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light fw-bold d-flex justify-content-between">
+                    <span>Исходное изображение</span>
+                    <span class="badge bg-secondary">{{ result.orig_size }} px</span>
+                </div>
+                <div class="card-body text-center d-flex flex-column justify-content-between">
+                    <div class="mb-3">
+                        <img src="{{ url_for('static', filename=result.orig_img) }}" class="preview-img" alt="Исходное">
+                    </div>
+                    <div>
+                        <img src="{{ url_for('static', filename=result.hist_orig) }}" class="hist-img" alt="Гистограмма исходного">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка: Результат -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-primary">
+                <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between">
+                    <span>Результат (поворот на {{ result.angle }}°)</span>
+                    <span class="badge bg-light text-dark">{{ result.rot_size }} px</span>
+                </div>
+                <div class="card-body text-center d-flex flex-column justify-content-between">
+                    <div class="mb-3">
+                        <img src="{{ url_for('static', filename=result.rot_img) }}" class="preview-img" alt="Повернутое">
+                    </div>
+                    <div>
+                        <img src="{{ url_for('static', filename=result.hist_rot) }}" class="hist-img" alt="Гистограмма повернутого">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
